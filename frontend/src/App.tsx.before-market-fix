@@ -1,0 +1,575 @@
+import { useMemo, useState } from 'react'
+import './App.css'
+
+type Tab = 'Home' | 'Markets' | 'My Investments' | 'Wallet' | 'Account'
+
+type Product = {
+  name: string
+  minAmount: number
+  category: string
+  image: string
+  location: string
+  description: string
+}
+
+const products: Product[] = [
+  {
+    name: 'Residential Property',
+    minAmount: 0,
+    category: 'Real Estate',
+    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80',
+    location: 'Location to be confirmed',
+    description: 'Explore residential property opportunities and review the project details, ownership structure, fees and investment terms.'
+  },
+  {
+    name: 'Motorcycle Fleet',
+    minAmount: 0,
+    category: 'Transport',
+    image: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=80',
+    location: 'Location to be confirmed',
+    description: 'Explore motorcycle fleet projects. Asset ownership, operating costs, income arrangements and risks require verification.'
+  },
+  {
+    name: 'Agricultural Farmland',
+    minAmount: 0,
+    category: 'Agriculture',
+    image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80',
+    location: 'Location to be confirmed',
+    description: 'Explore agricultural land and farming projects. Land title, project operator, production risks and terms must be verified.'
+  },
+  {
+    name: 'Land Development',
+    minAmount: 0,
+    category: 'Land',
+    image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80',
+    location: 'Location to be confirmed',
+    description: 'Review land development opportunities, including title documentation, permitted use, project costs and exit terms.'
+  },
+  {
+    name: 'Solar Energy Project',
+    minAmount: 0,
+    category: 'Energy',
+    image: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=80',
+    location: 'Location to be confirmed',
+    description: 'Explore renewable energy projects. Project ownership, generation capacity, operating arrangements and financial terms require verification.'
+  },
+]
+
+
+function App() {
+  const [activeTab, setActiveTab] = useState<Tab>('Home')
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('All')
+  const [sort, setSort] = useState('original')
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+
+  const filteredProducts = useMemo(() => {
+    let list = products.filter((product) =>
+      product.name.toLowerCase().includes(search.toLowerCase()),
+    )
+
+    if (category !== 'All') {
+      list = list.filter((product) => product.category === category)
+    }
+
+    if (sort === 'low') {
+      list = [...list].sort((a, b) => a.minAmount - b.minAmount)
+    }
+
+    if (sort === 'high') {
+      list = [...list].sort((a, b) => b.minAmount - a.minAmount)
+    }
+
+    return list
+  }, [search, category, sort])
+
+  function navigate(tab: Tab) {
+    setActiveTab(tab)
+    setSelectedProduct(null)
+    setSearch('')
+  }
+
+  function openExplore() {
+    setActiveTab('Explore')
+    setSelectedProduct(null)
+  }
+
+  return (
+    <main className="vestra-app">
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-symbol">V</div>
+          <div>
+            <h1>VESTRA</h1>
+            <span>GLOBAL</span>
+          </div>
+        </div>
+
+        <p className="nav-label">WORKSPACE</p>
+
+        <nav className="side-navigation">
+          {(['Home', 'Markets', 'My Investments', 'Wallet', 'Account'] as Tab[]).map(
+            (tab) => (
+              <button
+                key={tab}
+                className={`nav-item ${activeTab === tab ? 'active' : ''}`}
+                onClick={() => navigate(tab)}
+              >
+                <span>
+                  {tab === 'Home' && '⌂'}
+                  {tab === 'Markets' && '⌕'}
+                  {tab === 'My Investments' && '▤'}
+                  {tab === 'Wallet' && '▥'}
+                  {tab === 'Account' && '♙'}
+                </span>
+                {tab}
+              </button>
+            ),
+          )}
+        </nav>
+
+        <div className="sidebar-note">
+          <span className="status-dot" />
+          <p>Frontend preview</p>
+          <small>Financial services are not connected.</small>
+        </div>
+      </aside>
+
+      <section className="main-area">
+        <header className="topbar">
+          <button
+            className="menu-button"
+            aria-label="Open navigation menu"
+            onClick={() => {
+              const sidebar = document.querySelector('.sidebar')
+              sidebar?.classList.toggle('sidebar-open')
+            }}
+          >
+            ☰
+          </button>
+          <div className="breadcrumb">
+            <span className="eyebrow">VESTRA GLOBAL</span>
+            <h2>{selectedProduct ? selectedProduct.name : activeTab}</h2>
+          </div>
+          <div className="preview-badge">PREVIEW MODE</div>
+        </header>
+
+        <div className="content-area">
+          {selectedProduct ? (
+            <section className="detail-panel">
+              <button
+                className="back-button"
+                onClick={() => setSelectedProduct(null)}
+              >
+                ← Back to products
+              </button>
+              <span className="eyebrow">{selectedProduct.category} PLAN</span>
+              <h1>{selectedProduct.name}</h1>
+              <p>
+                Explore the {selectedProduct.name} product information.
+                Official terms and financial details must be supplied by the
+                Vestra backend before this product can be activated.
+              </p>
+              <div className="detail-amount">
+                <span>Displayed minimum amount</span>
+                <strong>${selectedProduct.minAmount.toLocaleString('en-US')}</strong>
+              </div>
+              <div className="notice">
+                <strong>Not available for activation</strong>
+                <p>
+                  This is a frontend preview. Returns, duration, eligibility,
+                  and transaction details have not been verified by a backend.
+                </p>
+              </div>
+            </section>
+          ) : (
+            <>
+              {activeTab === 'Home' && (
+                <div className="page-section">
+                  <section className="welcome-panel">
+                    <div>
+                      <span className="eyebrow">YOUR FINANCIAL SPACE</span>
+                      <h1>Welcome to <span>Vestra.</span></h1>
+                      <p>
+                        A clearer view of your financial journey starts here.
+                        Browse available investment assets and learn how the
+                        platform is organised.
+                      </p>
+                      <button className="primary-button" onClick={openExplore}>
+                        Browse markets <span>→</span>
+                      </button>
+                    </div>
+                    <div className="welcome-emblem">V</div>
+                  </section>
+
+                  <div className="section-heading">
+                    <div>
+                      <span className="eyebrow">OVERVIEW</span>
+                      <h2>Workspace overview</h2>
+                    </div>
+                  </div>
+
+                  <div className="overview-grid">
+                    <article className="overview-card">
+                      <span>Available balance</span>
+                      <strong>—</strong>
+                      <small>Connect backend to view balance</small>
+                    </article>
+                    <article className="overview-card">
+                      <span>Active participations</span>
+                      <strong>—</strong>
+                      <small>Account data unavailable</small>
+                    </article>
+                    <article className="overview-card">
+                      <span>Total earnings</span>
+                      <strong>—</strong>
+                      <small>No financial data connected</small>
+                    </article>
+                  </div>
+
+                  <div className="notice">
+                    <strong>Preview environment</strong>
+                    <p>
+                      No real account, investment, balance, profit, deposit, or
+                      withdrawal data is connected. Nothing can be activated
+                      or transacted in this preview.
+                    </p>
+                  </div>
+
+                  <div className="section-heading">
+                    <div>
+                      <span className="eyebrow">DISCOVER</span>
+                      <h2>Browse the catalogue</h2>
+                    </div>
+                    <button className="text-button" onClick={openExplore}>
+                      View all →
+                    </button>
+                  </div>
+
+                  <ProductGrid
+                    items={products.slice(0, 4)}
+                    onSelect={setSelectedProduct}
+                  />
+                </div>
+              )}
+
+              {activeTab === 'Markets' && (
+                <div className="page-section">
+                  <div className="page-intro">
+                    <span className="eyebrow">PRODUCT DISCOVERY</span>
+                    <h1>Browse markets</h1>
+                    <p>
+                      Search the catalogue and compare the displayed minimum
+                      amounts. Product terms are awaiting backend verification.
+                    </p>
+                  </div>
+
+                  <div className="market-tools">
+                    <input
+                      aria-label="Search products"
+                      placeholder="Search products..."
+                      value={search}
+                      onChange={(event) => setSearch(event.target.value)}
+                    />
+                    <select
+                      aria-label="Filter by category"
+                      value={category}
+                      onChange={(event) => setCategory(event.target.value)}
+                    >
+                      <option value="All">All categories</option>
+                      <option value="Entry">Entry</option>
+                      <option value="Growth">Growth</option>
+                      <option value="Premium">Premium</option>
+                    </select>
+                    <select
+                      aria-label="Sort products"
+                      value={sort}
+                      onChange={(event) => setSort(event.target.value)}
+                    >
+                      <option value="original">Official order</option>
+                      <option value="low">Lowest amount</option>
+                      <option value="high">Highest amount</option>
+                    </select>
+                  </div>
+
+                  <p className="results-count">
+                    {filteredProducts.length} products displayed
+                  </p>
+
+                  {filteredProducts.length ? (
+                    <ProductGrid
+                      items={filteredProducts}
+                      onSelect={setSelectedProduct}
+                    />
+                  ) : (
+                    <div className="empty-state">
+                      <h3>No matching products</h3>
+                      <p>Try another search or category.</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'My Investments' && (
+                <div className="page-section">
+                  <div className="page-intro">
+                    <span className="eyebrow">YOUR INVESTMENTS</span>
+                    <h1>My Investments</h1>
+                    <p>
+                      Track your active investments, expected returns,
+                      maturity dates and asset expiration dates.
+                    </p>
+                  </div>
+
+                  <div className="overview-grid">
+                    <article className="overview-card">
+                      <span>Active investments</span>
+                      <strong>—</strong>
+                      <small>Awaiting verified account data</small>
+                    </article>
+                    <article className="overview-card">
+                      <span>Total invested</span>
+                      <strong>—</strong>
+                      <small>Connected investment records required</small>
+                    </article>
+                    <article className="overview-card">
+                      <span>Expected returns</span>
+                      <strong>—</strong>
+                      <small>Based on verified investment terms</small>
+                    </article>
+                    <article className="overview-card">
+                      <span>Realized returns</span>
+                      <strong>—</strong>
+                      <small>Confirmed settlements only</small>
+                    </article>
+                  </div>
+
+                  <div className="section-heading">
+                    <div>
+                      <span className="eyebrow">INVESTMENT RECORDS</span>
+                      <h2>Active investments</h2>
+                    </div>
+                  </div>
+
+                  <div className="plans-table-wrap">
+                    <table className="plans-table">
+                      <thead>
+                        <tr>
+                          <th>Investment asset</th>
+                          <th>Amount invested</th>
+                          <th>Expected ROI</th>
+                          <th>Investment expiration</th>
+                          <th>Asset expiration</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td colSpan={6}>
+                            No active investment records are connected yet.
+                            Your actual investments will appear here when
+                            the account backend is implemented.
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="notice">
+                    <strong>About investment returns</strong>
+                    <p>
+                      Expected ROI is not guaranteed profit. Actual returns,
+                      maturity dates and asset expiration dates must come
+                      from the verified terms of each investment.
+                    </p>
+                  </div>
+
+                  <div className="section-heading">
+                    <div>
+                      <span className="eyebrow">PAST ACTIVITY</span>
+                      <h2>Investment history</h2>
+                    </div>
+                  </div>
+
+                  <div className="empty-state">
+                    <div className="empty-icon">◷</div>
+                    <h3>No investment history yet</h3>
+                    <p>
+                      Completed, matured and settled investments will
+                      appear here when transaction records are connected.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'Wallet' && (
+                <div className="page-section">
+                  <div className="page-intro">
+                    <span className="eyebrow">YOUR FINANCES</span>
+                    <h1>Wallet</h1>
+                    <p>
+                      View your available balance, funding activity
+                      and transaction history.
+                    </p>
+                  </div>
+
+                  <div className="overview-grid">
+                    <article className="overview-card">
+                      <span>Available balance</span>
+                      <strong>—</strong>
+                      <small>Requires verified wallet data</small>
+                    </article>
+                    <article className="overview-card">
+                      <span>Funds invested</span>
+                      <strong>—</strong>
+                      <small>Requires investment records</small>
+                    </article>
+                  </div>
+
+                  <div className="notice">
+                    <strong>Wallet services are in preview mode</strong>
+                    <p>
+                      Deposits, withdrawals and transfers are not enabled.
+                      No financial transactions can be performed yet.
+                    </p>
+                  </div>
+
+                  <div className="section-heading">
+                    <div>
+                      <span className="eyebrow">ACCOUNT ACTIVITY</span>
+                      <h2>Recent transactions</h2>
+                    </div>
+                  </div>
+
+                  <div className="empty-state">
+                    <div className="empty-icon">↔</div>
+                    <h3>No transactions to display</h3>
+                    <p>
+                      Deposits, withdrawals and settlements will appear
+                      here once the transaction service is connected.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'Account' && (
+                <div className="page-section">
+                  <div className="page-intro">
+                    <span className="eyebrow">PERSONAL SPACE</span>
+                    <h1>Account</h1>
+                    <p>
+                      Profile information and security settings will be loaded
+                      from your authenticated account.
+                    </p>
+                  </div>
+                  <div className="account-panel">
+                    <div className="account-avatar">V</div>
+                    <div>
+                      <h3>Account not connected</h3>
+                      <p>
+                        Sign-in, profile details, Vestra ID, and security
+                        features require the backend service.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="notice">
+                    <strong>Secure account access</strong>
+                    <p>
+                      No demo login or fake account identity is being created.
+                      Authentication will be connected through the official API.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        <footer className="site-footer">
+          <span>VESTRA GLOBAL</span>
+          <span>Frontend preview · No transactions enabled</span>
+        </footer>
+      </section>
+
+      <nav className="mobile-navigation">
+        {(['Home', 'Markets', 'My Investments', 'Wallet', 'Account'] as Tab[]).map(
+          (tab) => (
+            <button
+              key={tab}
+              className={activeTab === tab ? 'mobile-active' : ''}
+              onClick={() => navigate(tab)}
+            >
+              <span>
+                {tab === 'Home' && '⌂'}
+                {tab === 'Markets' && '⌕'}
+                {tab === 'My Investments' && '▤'}
+                {tab === 'Wallet' && '▥'}
+                {tab === 'Account' && '♙'}
+              </span>
+              <small>{tab}</small>
+            </button>
+          ),
+        )}
+      </nav>
+
+      <nav className="mobile-nav">
+        {(['Home', 'Markets', 'My Investments', 'Wallet', 'Account'] as Tab[]).map(
+          (tab) => (
+            <button
+              key={tab}
+              className={activeTab === tab ? 'mobile-active' : ''}
+              onClick={() => navigate(tab)}
+            >
+              <span>
+                {tab === 'Home' && '⌂'}
+                {tab === 'Markets' && '⌕'}
+                {tab === 'My Investments' && '▤'}
+                {tab === 'Wallet' && '▥'}
+                {tab === 'Account' && '♙'}
+              </span>
+              {tab}
+            </button>
+          ),
+        )}
+      </nav>
+    </main>
+  )
+}
+
+function ProductGrid({
+  items,
+  onSelect,
+}: {
+  items: Product[]
+  onSelect: (product: Product) => void
+}) {
+  return (
+    <div className="market-grid">
+      {items.map((product, index) => (
+        <article className="market-card" key={product.name}>
+          <div className="product-card-top">
+            <div className="product-icon">{product.name.charAt(0)}</div>
+            <span className="status-pill">Preview</span>
+          </div>
+          <span className="eyebrow">VES­TRA PRODUCT {String(index + 1).padStart(2, '0')}</span>
+          <h3>{product.name}</h3>
+          <div className="product-amount">
+            <span>Displayed minimum</span>
+            <strong>${product.minAmount.toLocaleString('en-US')}</strong>
+          </div>
+          <div className="product-meta">
+            <span>ROI</span><strong>Not verified</strong>
+          </div>
+          <div className="product-meta">
+            <span>Duration</span><strong>Not verified</strong>
+          </div>
+          <button className="outline-button" onClick={() => onSelect(product)}>
+            View details <span>→</span>
+          </button>
+        </article>
+      ))}
+    </div>
+  )
+}
+
+export default App
