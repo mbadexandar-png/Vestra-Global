@@ -43,12 +43,15 @@ const DEFAULT_SUPPORT_CHANNELS = {
   telegramSupportPrefilledText: 'Hello Vestra Support. I need help with my account'
 };
 
-const CRYPTO_DEPOSIT_ADDRESSES = {
-  TRC20: 'TVK8qCD3js1YTRBCwbLKTDbFH3m4XXJHQY',
-  ERC20: '0xcf39c0058c1a0e1a3fb8312593efc2035b24cb91',
-  BEP20: '0xcf39c0058c1a0e1a3fb8312593efc2035b24cb91',
-  BTC: '1EYAqin3aB5cp8B3qqwVRhNafv2a5WTNBj'
-};
+const CRYPTO_DEPOSIT_RAILS = [
+  { id: 'USDT_TRC20', label: 'USDT (TRC20)', network: 'Tron (TRC20)', asset: 'USDT', address: 'TVK8qCD3js1YTRBCwbLKTDbFH3m4XXJHQY' },
+  { id: 'USDT_BEP20', label: 'USDT (BEP20)', network: 'BNB Smart Chain (BEP20)', asset: 'USDT', address: '0xcf39c0058c1a0e1a3fb8312593efc2035b24cb91' },
+  { id: 'USDT_ERC20', label: 'USDT (ERC20)', network: 'Ethereum (ERC20)', asset: 'USDT', address: '0xcf39c0058c1a0e1a3fb8312593efc2035b24cb91' },
+  { id: 'BTC_MAIN', label: 'Bitcoin (BTC)', network: 'Bitcoin Network', asset: 'BTC', address: '1EYAqin3aB5cp8B3qqwVRhNafv2a5WTNBj' },
+  { id: 'BNB_BEP20', label: 'BNB (BEP20)', network: 'BNB Smart Chain (BEP20)', asset: 'BNB', address: '0xcf39c0058c1a0e1a3fb8312593efc2035b24cb91' },
+  { id: 'TRX_TRC20', label: 'Tron (TRX)', network: 'Tron (TRC20)', asset: 'TRX', address: 'TVK8qCD3js1YTRBCwbLKTDbFH3m4XXJHQY' },
+  { id: 'DOGE_BEP20', label: 'DOGE (BEP20)', network: 'BNB Smart Chain (BEP20)', asset: 'DOGE', address: '0xcf39c0058c1a0e1a3fb8312593efc2035b24cb91' }
+];
 
 const STORAGE_KEYS = {
   ONBOARDING: 'vestra_onboarding_seen_v3',
@@ -1196,40 +1199,47 @@ export default function App() {
       </main>
 
       {/* DEPOSIT MODAL */}
-      {depositModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className={`max-w-lg w-full border rounded-[18px] p-6 shadow-2xl space-y-5 ${bgSurface}`}>
-            <div className="flex items-center justify-between">
-              <div><h3 className="font-sora font-bold text-base">Fund Custody Wallet</h3><p className={`text-xs ${textMuted}`}>Minimum deposit: $10.00 USD ({formatMoney(10, true)})</p></div>
-              <button type="button" onClick={() => setDepositModalOpen(false)} className={`p-1.5 rounded-[8px] border ${bgInset} ${textMuted}`}><X className="w-4 h-4" /></button>
-            </div>
-            <div className={`grid grid-cols-2 gap-2 p-1 rounded-[11px] border ${bgInset}`}>
-              <button type="button" onClick={() => setDepositRailTab('LOCAL_BANK')} className={`py-2 rounded-[8px] text-xs font-sora font-bold ${depositRailTab === 'LOCAL_BANK' ? 'bg-[#13b98a] text-[#07111d]' : textMuted}`}>{activeCountry.flag} {activeCountry.currency} Bank</button>
-              <button type="button" onClick={() => setDepositRailTab('USDT_CRYPTO')} className={`py-2 rounded-[8px] text-xs font-sora font-bold ${depositRailTab === 'USDT_CRYPTO' ? 'bg-[#13b98a] text-[#07111d]' : textMuted}`}>Global USDT</button>
-            </div>
-            {depositRailTab === 'LOCAL_BANK' ? (
-              <div className={`p-4 rounded-[12px] border space-y-2 text-xs ${bgInset}`}>
-                <div className="flex justify-between"><span className={textMuted}>Institution:</span><span className="font-semibold text-right">{activeCountry.bankInstitution}</span></div>
-                <div className="flex justify-between"><span className={textMuted}>{activeCountry.accountLabel}:</span><button type="button" onClick={() => copyText(activeCountry.accountIdentifier, activeCountry.accountLabel)} className="font-sora font-bold text-[#13b98a] flex items-center gap-1"><span>{activeCountry.accountIdentifier}</span><Copy className="w-3.5 h-3.5" /></button></div>
-                <div className="flex justify-between"><span className={textMuted}>Beneficiary:</span><span className="font-semibold">VESTRA GLOBAL / {currentUser.fullName.toUpperCase()}</span></div>
+      {depositModalOpen && (() => {
+        const activeCrypto = CRYPTO_DEPOSIT_RAILS.find((r) => r.id === usdtNetwork) || CRYPTO_DEPOSIT_RAILS[0];
+        return (
+          <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className={`max-w-lg w-full border rounded-[18px] p-6 shadow-2xl space-y-4 ${bgSurface}`}>
+              <div className="flex items-center justify-between">
+                <div><h3 className="font-sora font-bold text-base">Crypto Custody Deposit</h3><p className={`text-xs ${textMuted}`}>Minimum deposit: $10.00 USD ({formatMoney(10, true)})</p></div>
+                <button type="button" onClick={() => setDepositModalOpen(false)} className={`p-1.5 rounded-[8px] border ${bgInset} ${textMuted}`}><X className="w-4 h-4" /></button>
               </div>
-            ) : (
-              <div className={`p-4 rounded-[12px] border space-y-2 text-xs ${bgInset}`}>
-                <div className="flex gap-2">{['TRC20', 'ERC20'].map((net) => (<button key={net} type="button" onClick={() => setUsdtNetwork(net)} className={`px-3 py-1 rounded-[7px] text-[11px] font-bold border ${usdtNetwork === net ? 'bg-[#13b98a]/15 border-[#13b98a] text-[#13b98a]' : `${bgInset} ${textMuted}`}`}>USDT ({net})</button>))}</div>
-                <div className={`flex items-center justify-between gap-2 p-2.5 rounded-[8px] border ${bgSurface}`}>
-                  <span className="font-mono text-[11px] text-[#13b98a] truncate">{CRYPTO_DEPOSIT_ADDRESSES[usdtNetwork]}</span>
-                  <button type="button" onClick={() => copyText(CRYPTO_DEPOSIT_ADDRESSES[usdtNetwork], 'Address')}><Copy className="w-3.5 h-3.5" /></button>
+              <div className={`p-4 rounded-[12px] border space-y-3 text-xs ${bgInset}`}>
+                <div className="flex flex-wrap gap-1.5">
+                  {CRYPTO_DEPOSIT_RAILS.map((rail) => (
+                    <button
+                      key={rail.id}
+                      type="button"
+                      onClick={() => setUsdtNetwork(rail.id)}
+                      className={`px-2.5 py-1.5 rounded-[7px] text-[11px] font-bold border ${usdtNetwork === rail.id ? 'bg-[#13b98a]/15 border-[#13b98a] text-[#13b98a]' : `${bgSurface} ${textMuted}`}`}
+                    >
+                      {rail.label}
+                    </button>
+                  ))}
                 </div>
+                <div className="flex justify-between text-[11px]">
+                  <span className={textMuted}>Network:</span>
+                  <span className="font-semibold text-[#13b98a]">{activeCrypto.network}</span>
+                </div>
+                <div className={`flex items-center justify-between gap-2 p-2.5 rounded-[8px] border ${bgSurface}`}>
+                  <span className="font-mono text-[11px] text-[#13b98a] break-all">{activeCrypto.address}</span>
+                  <button type="button" onClick={() => copyText(activeCrypto.address, `${activeCrypto.label} Address`)} className="shrink-0 p-1.5 rounded-[6px] hover:bg-[#13b98a]/10 text-[#13b98a]"><Copy className="w-4 h-4" /></button>
+                </div>
+                <p className={`text-[11px] ${textMuted}`}>Send only <strong className="text-[#13b98a]">{activeCrypto.asset}</strong> via <strong className="text-[#13b98a]">{activeCrypto.network}</strong>. Comment/MEMO is not required.</p>
               </div>
-            )}
-            <form onSubmit={handleSubmitDeposit} className="space-y-3">
-              <input type="number" step="any" value={depositInputAmount} onChange={(e) => setDepositInputAmount(e.target.value)} placeholder={depositRailTab === 'LOCAL_BANK' ? `Amount in ${activeCountry.currency}` : 'Amount in USD ($)'} className={`w-full px-3.5 py-2.5 rounded-[10px] border text-xs outline-none ${bgInset}`} />
-              <input type="text" value={depositReference} onChange={(e) => setDepositReference(e.target.value)} placeholder="Transfer Reference or Blockchain TxID" className={`w-full px-3.5 py-2.5 rounded-[10px] border text-xs outline-none ${bgInset}`} />
-              <button type="submit" className="w-full py-3 rounded-[11px] bg-[#13b98a] text-[#07111d] font-sora font-bold text-xs">Submit Transfer Proof</button>
-            </form>
+              <form onSubmit={handleSubmitDeposit} className="space-y-3">
+                <input type="number" step="any" value={depositInputAmount} onChange={(e) => setDepositInputAmount(e.target.value)} placeholder="USD Equivalent Sent (e.g. 50)" className={`w-full px-3.5 py-2.5 rounded-[10px] border text-xs outline-none ${bgInset}`} />
+                <input type="text" value={depositReference} onChange={(e) => setDepositReference(e.target.value)} placeholder="Blockchain TxID / Hash (optional for instant auto-verify)" className={`w-full px-3.5 py-2.5 rounded-[10px] border text-xs outline-none ${bgInset}`} />
+                <button type="submit" className="w-full py-3 rounded-[11px] bg-[#13b98a] text-[#07111d] font-sora font-bold text-xs">Auto-Verify Payment & Credit Wallet</button>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* ALLOCATE MODAL */}
       {allocateModalTranche && (
