@@ -1,3 +1,16 @@
+export function getDeviceId() {
+  try {
+    let id = localStorage.getItem("vestra_device_fp_v1");
+    if (!id) {
+      id = "DEV-" + Math.random().toString(36).slice(2, 10).toUpperCase() + Date.now().toString(36).toUpperCase();
+      localStorage.setItem("vestra_device_fp_v1", id);
+    }
+    return id;
+  } catch {
+    return "DEV-UNKNOWN";
+  }
+}
+
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:4000').replace(/\/$/, '');
 
 export async function apiRequest(path, { method = 'GET', body, token } = {}) {

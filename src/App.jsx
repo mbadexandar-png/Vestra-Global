@@ -192,6 +192,11 @@ export default function App() {
   const [pinGate, setPinGate] = useState(null);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
+  const [oneTimeKeyModal, setOneTimeKeyModal] = useState(null);
+  const [oneTimeKeyAck, setOneTimeKeyAck] = useState(false);
+  const [signOutModalOpen, setSignOutModalOpen] = useState(false);
+  const [signOutKeyInput, setSignOutKeyInput] = useState('');
+  const [signOutKeyError, setSignOutKeyError] = useState('');
 
   const [supportOpen, setSupportOpen] = useState(false);
   const [supportPos, setSupportPos] = useState({ x: null, y: null });
@@ -387,7 +392,7 @@ export default function App() {
     cb?.();
   };
 
-  const handleAuthSubmit = (e) => {
+  const handleAuthSubmit = async (e) => {
     e.preventDefault();
     setAuthError(''); setAuthSuccessMsg('');
     const emailClean = authForm.email.trim().toLowerCase();
@@ -397,24 +402,88 @@ export default function App() {
     if (authMode === 'REGISTER' && !authForm.fullName.trim()) { setAuthError('Please enter your full legal name.'); return; }
     if (authMode === 'REGISTER' && !/^\d{4}$/.test(authForm.initialPin)) { setAuthError('Transaction PIN must be 4 digits.'); return; }
 
-    const isAdmin = emailClean.endsWith('@vestraglobal.com');
-    const derivedName = authMode === 'REGISTER' ? authForm.fullName.trim() : emailClean.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
     const chosenCode = authForm.countryCode || selectedCountryCode;
     handleSelectCountry(chosenCode);
 
-    const userObj = {
-      id: `USR-${btoa(emailClean).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12)}`,
-      email: emailClean, fullName: derivedName, role: isAdmin ? 'ADMIN' : 'INVESTOR', countryCode: chosenCode,
-      referralCode: `VG-${Math.abs(emailClean.split('').reduce((a, c) => a + c.charCodeAt(0), 1000)).toString().slice(0, 4)}`,
-      referredByCode: authForm.referralCode.trim() || null, initialPin: authForm.initialPin || '1234', createdAt: new Date().toISOString()
-    };
-    VestraAPI.saveSession(userObj);
-    setCurrentUser(userObj);
-    setActiveTab('home');
-    showToast(`Signed in as ${userObj.fullName}`);
+    try {
+      const resp = await BackendAPI.auth({
+        mode: authMode,
+        email: emailClean,
+        password: authForm.password,
+        fullName: authForm.fullName.trim(),
+        countryCode: chosenCode,
+        referralCode: authForm.referralCode.trim(),
+        initialPin: authForm.initialPin || '1234'
+      });
+
+      const userObj = {
+        ...resp.user,
+        token: resp.token,
+        initialPin: authForm.initialPin || '1234'
+      };
+      VestraAPI.saveSession(userObj);
+      setCurrentUser(userObj);
+      setActiveTab('home');
+
+      const remote = await BackendAPI.getState(resp.token);
+      if (remote) {
+        if (Array.isArray(remote.ledgerEntries)) setLedgerEntries(remote.ledgerEntries);
+        if (Array.isArray(remote.participations)) setParticipations(remote.participations);
+        if (Array.isArray(remote.deposits)) setDeposits(remote.deposits);
+        if (Array.isArray(remote.withdrawals)) setWithdrawals(remote.withdrawals);
+        if (Array.isArray(remote.beneficiaries)) setBeneficiaries(remote.beneficiaries);
+        if (Array.isArray(remote.notifications)) setNotifications(remote.notifications);
+        if (Array.isArray(remote.auditLogs)) setAuditLogs(remote.auditLogs);
+      }
+
+      if (resp.oneTimeSignOutKey) {
+        setOneTimeKeyAck(false);
+        setOneTimeKeyModal(resp.oneTimeSignOutKey);
+      } else {
+        showToast(`Signed in as ${userObj.fullName}`);
+      }
+    } catch (err) {
+      setAuthError(err.message || 'Authentication failed. Ensure backend server is running.');
+    }
   };
 
-  const handleSignOut = () => { VestraAPI.saveSession(null); setCurrentUser(null); setSupportOpen(false); setNotifOpen(false); setDrawerOpen(false); };
+  const handleSignOut = () => {
+    setSignOutKeyInput('');
+    setSignOutKeyError('');
+    setSignOutModalOpen(true);
+  };
+
+  const handleConfirmSignOut = async (e) => {
+    e.preventDefault();
+    const cleanKey = signOutKeyInput.trim().toUpperCase();
+    if (!/^[A-Z0-9]{14}$/.test(cleanKey)) {
+      setSignOutKeyError('Incorrect key. Enter your exact 14-character alphanumeric Security Key to sign out.');
+      return;
+    }
+    try {
+      if (currentUser?.token) {
+        const res = await BackendAPI.logout(currentUser.token, cleanKey);
+        if (!res?.ok) {
+          setSignOutKeyError('Invalid Security Key. Sign-out blocked.');
+          return;
+        }
+      } else {
+        setSignOutKeyError('Active backend session required to verify Security Key.');
+        return;
+      }
+      VestraAPI.saveSession(null);
+      setCurrentUser(null);
+      setSignOutModalOpen(false);
+      setSignOutKeyInput('');
+      setSignOutKeyError('');
+      setSupportOpen(false);
+      setNotifOpen(false);
+      setDrawerOpen(false);
+      showToast('Signed out securely.');
+    } catch (err) {
+      setSignOutKeyError(err.message || 'Incorrect 14-character Security Key. Sign-out prevented.');
+    }
+  };
 
   const handleSubmitDeposit = async (e) => {
     e.preventDefault();
@@ -1445,6 +1514,83 @@ export default function App() {
           })}
         </div>
       </nav>
+
+      {/* ONE-TIME 14-CHAR SECURITY KEY MODAL */}
+      {oneTimeKeyModal && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={`max-w-md w-full border rounded-[18px] p-6 shadow-2xl space-y-4 ${bgSurface}`}>
+            <div className="space-y-1">
+              <span className="inline-block px-2.5 py-0.5 rounded bg-rose-500/15 text-rose-400 font-sora font-bold text-[10px]">ONE-TIME DISPLAY • SAVE IMMEDIATELY</span>
+              <h3 className="font-sora font-bold text-base pt-1">Your 14-Character Security Key</h3>
+              <p className={`text-xs leading-relaxed ${textMuted}`}>
+                Copy and store this 14-character alphanumeric key in a safe place. It is shown <strong className="text-white">only once</strong> and will be required whenever you sign out.
+              </p>
+            </div>
+            <div className={`p-3.5 rounded-[12px] border flex items-center justify-between gap-2 ${bgInset}`}>
+              <span className="font-mono text-sm sm:text-base font-bold tracking-[0.18em] text-[#13b98a] select-all">{oneTimeKeyModal}</span>
+              <button
+                type="button"
+                onClick={() => copyText(oneTimeKeyModal, '14-Character Security Key')}
+                className="px-3 py-1.5 rounded-[8px] bg-[#13b98a]/15 border border-[#13b98a]/40 text-[#13b98a] text-xs font-sora font-bold flex items-center gap-1 shrink-0"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copy</span>
+              </button>
+            </div>
+            <label className={`flex items-start gap-2.5 text-xs cursor-pointer ${textSub}`}>
+              <input
+                type="checkbox"
+                checked={oneTimeKeyAck}
+                onChange={(e) => setOneTimeKeyAck(e.target.checked)}
+                className="mt-0.5 accent-[#13b98a]"
+              />
+              <span>I have copied and saved my 14-character Security Key. I understand it will never be displayed again.</span>
+            </label>
+            <button
+              type="button"
+              disabled={!oneTimeKeyAck}
+              onClick={() => { setOneTimeKeyModal(null); showToast(`Welcome, ${currentUser?.fullName || 'Investor'}`); }}
+              className="w-full py-3 rounded-[11px] bg-[#13b98a] disabled:opacity-40 text-[#07111d] font-sora font-bold text-xs"
+            >
+              Continue to Dashboard
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* SIGN-OUT 14-CHAR KEY VERIFICATION MODAL */}
+      {signOutModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={`max-w-md w-full border rounded-[18px] p-6 shadow-2xl space-y-4 ${bgSurface}`}>
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-sora font-bold text-base">Verify Security Key to Sign Out</h3>
+                <p className={`text-xs ${textMuted}`}>Enter the 14-character key issued when your account was created.</p>
+              </div>
+              <button type="button" onClick={() => setSignOutModalOpen(false)} className={`p-1.5 rounded-[8px] border ${bgInset} ${textMuted}`}><X className="w-4 h-4" /></button>
+            </div>
+            {signOutKeyError && (
+              <div className="p-2.5 rounded-[10px] bg-rose-500/10 border border-rose-500/35 text-rose-400 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{signOutKeyError}</span>
+              </div>
+            )}
+            <form onSubmit={handleConfirmSignOut} className="space-y-3">
+              <input
+                type="text"
+                maxLength={14}
+                value={signOutKeyInput}
+                onChange={(e) => setSignOutKeyInput(e.target.value.toUpperCase())}
+                placeholder="14-CHARACTER SECURITY KEY"
+                className={`w-full px-3.5 py-2.5 rounded-[10px] border font-mono text-xs tracking-widest uppercase outline-none ${bgInset}`}
+              />
+              <button type="submit" className="w-full py-3 rounded-[11px] bg-rose-500 text-white font-sora font-bold text-xs">
+                Verify & Sign Out
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
