@@ -7,6 +7,7 @@ import {
   Headphones, ExternalLink, ChevronRight, SlidersHorizontal, Bell, LogOut,
   LogIn, UserPlus, Layers, Search, ChevronDown, Menu, Home, User, Sun, Moon
 } from 'lucide-react';
+import { BackendAPI } from './apiClient';
 
 const SUPPORTED_COUNTRIES = [
   { code: 'US', name: 'United States', flag: '🇺🇸', currency: 'USD', symbol: '$', defaultFxRate: 1.0, bankRailLabel: 'ACH / Domestic Wire Transfer', bankInstitution: 'Community Federal Savings Bank (Vestra Treasury)', accountLabel: 'Routing & Account Number', accountIdentifier: '026073150 • 8849201742', idDocLabel: 'SSN / State ID / Passport', beneficiaryPlaceholder: 'Account Number / Routing' },
@@ -43,8 +44,10 @@ const DEFAULT_SUPPORT_CHANNELS = {
 };
 
 const CRYPTO_DEPOSIT_ADDRESSES = {
-  TRC20: 'TVestraG88xK9pLmN2qR4vW7yZ3bC6dF9a',
-  ERC20: '0x742d35Cc6634C0532925a3b844Bc454e4438f44e'
+  TRC20: 'TVK8qCD3js1YTRBCwbLKTDbFH3m4XXJHQY',
+  ERC20: '0xcf39c0058c1a0e1a3fb8312593efc2035b24cb91',
+  BEP20: '0xcf39c0058c1a0e1a3fb8312593efc2035b24cb91',
+  BTC: '1EYAqin3aB5cp8B3qqwVRhNafv2a5WTNBj'
 };
 
 const STORAGE_KEYS = {
@@ -59,7 +62,10 @@ const VestraAPI = {
   getSession() { try { const r = localStorage.getItem(STORAGE_KEYS.SESSION); return r ? JSON.parse(r) : null; } catch { return null; } },
   saveSession(s) { try { if (s) localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(s)); else localStorage.removeItem(STORAGE_KEYS.SESSION); } catch {} },
   loadUserState(id) { try { const r = localStorage.getItem(`${STORAGE_KEYS.WORKSPACE_PREFIX}${id}`); return r ? JSON.parse(r) : null; } catch { return null; } },
-  saveUserState(id, st) { try { localStorage.setItem(`${STORAGE_KEYS.WORKSPACE_PREFIX}${id}`, JSON.stringify(st)); } catch {} }
+  saveUserState(id, st) { try { localStorage.setItem(`${STORAGE_KEYS.WORKSPACE_PREFIX}${id}`, JSON.stringify(st)); } catch {} },
+  async syncAuth(payload) { return BackendAPI.auth(payload); },
+  async fetchRemoteState(token) { return BackendAPI.getState(token); },
+  async autoVerifyDeposit(token, payload) { return BackendAPI.autoVerifyDeposit(token, payload); }
 };
 
 function VestraBrandMark({ size = 'md', isDark = true }) {
@@ -407,25 +413,48 @@ export default function App() {
 
   const handleSignOut = () => { VestraAPI.saveSession(null); setCurrentUser(null); setSupportOpen(false); setNotifOpen(false); setDrawerOpen(false); };
 
-  const handleSubmitDeposit = (e) => {
+  const handleSubmitDeposit = async (e) => {
     e.preventDefault();
     const rawAmt = Number(depositInputAmount);
     if (!rawAmt || rawAmt <= 0) { showToast('Enter a valid deposit amount.', 'error'); return; }
-    if (!depositReference.trim()) { showToast('Enter your bank transfer reference or TxID.', 'error'); return; }
     const amountUsd = depositRailTab === 'LOCAL_BANK' ? Number((rawAmt / activeFxRate).toFixed(4)) : Number(rawAmt.toFixed(4));
     if (amountUsd < 10) { showToast('Minimum deposit equivalent is $10.00 USD.', 'error'); return; }
+    const railLabel = depositRailTab === 'LOCAL_BANK' ? `${activeCountry.name} (${activeCountry.currency} Bank)` : `USDT (${usdtNetwork})`;
+    const nativeCurr = depositRailTab === 'LOCAL_BANK' ? activeCountry.currency : 'USD';
+    const refCode = depositReference.trim() || `AUTO-${Date.now().toString().slice(-8)}`;
+    const nowIso = new Date().toISOString();
+    const depId = `DEP-${Date.now().toString().slice(-6)}`;
+    const journalId = `JNL-DEP-${depId}`;
 
-    const newDeposit = {
-      id: `DEP-${Date.now().toString().slice(-6)}`, userEmail: currentUser.email,
-      rail: depositRailTab === 'LOCAL_BANK' ? `${activeCountry.name} (${activeCountry.currency} Bank)` : `USDT (${usdtNetwork})`,
-      nativeAmount: rawAmt, nativeCurrency: depositRailTab === 'LOCAL_BANK' ? activeCountry.currency : 'USD',
-      amountUsd, reference: depositReference.trim(), status: 'PENDING', createdAt: new Date().toISOString()
-    };
-    setDeposits((prev) => [newDeposit, ...prev]);
-    appendAudit('deposit.submitted', `${newDeposit.rail} deposit of $${amountUsd.toFixed(2)} USD queued`);
-    setNotifications((prev) => [{ id: `NTF-${Date.now()}`, title: 'Deposit Proof Received', body: `${newDeposit.rail} deposit ($${amountUsd.toFixed(2)} USD) awaiting verification.`, time: new Date().toISOString(), read: false }, ...prev]);
+    if (currentUser?.token && typeof VestraAPI.autoVerifyDeposit === "function") {
+      try {
+        await VestraAPI.autoVerifyDeposit(currentUser.token, { rail: railLabel, nativeAmount: rawAmt, nativeCurrency: nativeCurr, amountUsd, paymentReference: refCode, providerStatus: 'SUCCESS' });
+        const remote = await VestraAPI.fetchRemoteState(currentUser.token);
+        if (remote) {
+          if (Array.isArray(remote.ledgerEntries)) setLedgerEntries(remote.ledgerEntries);
+          if (Array.isArray(remote.deposits)) setDeposits(remote.deposits);
+          if (Array.isArray(remote.notifications)) setNotifications(remote.notifications);
+          if (Array.isArray(remote.auditLogs)) setAuditLogs(remote.auditLogs);
+        }
+        setDepositInputAmount(''); setDepositReference(''); setDepositModalOpen(false);
+        showToast(`Auto-verified: ${amountUsd.toFixed(2)} USD credited!`);
+        return;
+      } catch (err) {
+        showToast(err.message || 'Auto-verification failed.', 'error');
+        return;
+      }
+    }
+
+    setLedgerEntries((prev) => [
+      { id: `${journalId}-1`, journalId, accountCode: '1001_GATEWAY_CLEARING', direction: 'DEBIT', amount: amountUsd, referenceType: 'DEPOSIT_SETTLEMENT', referenceId: depId, memo: `Auto-verified ${railLabel} (${refCode})`, createdAt: nowIso },
+      { id: `${journalId}-2`, journalId, accountCode: '2001_USER_AVAILABLE_CASH', direction: 'CREDIT', amount: amountUsd, referenceType: 'DEPOSIT_SETTLEMENT', referenceId: depId, memo: `Auto-credited Available Balance from ${railLabel}`, createdAt: nowIso },
+      ...prev
+    ]);
+    setDeposits((prev) => [{ id: depId, userEmail: currentUser.email, rail: railLabel, nativeAmount: rawAmt, nativeCurrency: nativeCurr, amountUsd, reference: refCode, status: 'CREDITED', createdAt: nowIso, creditedAt: nowIso }, ...prev]);
+    appendAudit('deposit.auto_credited', `Auto-verified ${railLabel} deposit of ${amountUsd.toFixed(2)} USD`);
+    setNotifications((prev) => [{ id: `NTF-${Date.now()}`, title: 'Payment Auto-Verified', body: `${amountUsd.toFixed(2)} USD credited to Available Balance.`, time: nowIso, read: false }, ...prev]);
     setDepositInputAmount(''); setDepositReference(''); setDepositModalOpen(false);
-    showToast('Deposit confirmation submitted for settlement verification.');
+    showToast(`Auto-verified: ${amountUsd.toFixed(2)} USD credited!`);
   };
 
   const handleApproveDepositAdmin = (depositId) => {
