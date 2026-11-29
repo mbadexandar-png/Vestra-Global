@@ -79,7 +79,7 @@ function VestraBrandMark({ size = 'md', isDark = true }) {
           <polygon points="10,14 23,14 33,44 27,50" fill="#13b98a" />
           <polygon points="27,50 37,50 51,21 43,25" fill="#0ea378" />
           <polygon points="41,14 52,14 48,20 39,23" fill="#13b98a" />
-          <polygon points="23,41 26,46 56,12 52,12" fill="#13b98a" />
+          <polygon points="23,41 26,46 56,12 52,12" fill="#d4af37" />
         </svg>
       </div>
       <div className={`font-sora font-bold ${textClass} tracking-wider uppercase leading-none ${isDark ? 'text-[#f2f5f7]' : 'text-[#0f172a]'}`}>
