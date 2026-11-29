@@ -79,7 +79,7 @@ function VestraBrandMark({ size = 'md', isDark = true }) {
           <polygon points="10,14 23,14 33,44 27,50" fill="#13b98a" />
           <polygon points="27,50 37,50 51,21 43,25" fill="#0ea378" />
           <polygon points="41,14 52,14 48,20 39,23" fill="#13b98a" />
-          <polygon points="23,41 26,46 56,12 52,12" fill="#d4af37" />
+          <polygon points="23,41 26,46 56,12 52,12" fill="#13b98a" />
         </svg>
       </div>
       <div className={`font-sora font-bold ${textClass} tracking-wider uppercase leading-none ${isDark ? 'text-[#f2f5f7]' : 'text-[#0f172a]'}`}>
@@ -577,7 +577,7 @@ export default function App() {
           <VestraBrandMark size="lg" isDark={isDark} />
           <div className="flex items-center gap-2">
             <button type="button" onClick={toggleTheme} className={`p-2 rounded-[10px] border ${bgInset} ${textSub}`} aria-label="Toggle theme">
-              {isDark ? <Sun className="w-4 h-4 text-[#d4af37]" /> : <Moon className="w-4 h-4 text-[#0f172a]" />}
+              {isDark ? <Sun className="w-4 h-4 text-[#13b98a]" /> : <Moon className="w-4 h-4 text-[#0f172a]" />}
             </button>
             <button type="button" onClick={dismissWelcomeGuide} className={`text-xs font-semibold ${textMuted} px-3.5 py-2 rounded-[10px] border ${bgSurface}`}>Skip Guide</button>
           </div>
@@ -598,7 +598,7 @@ export default function App() {
             ].map((item, idx) => (
               <div key={idx} className={`border rounded-[14px] p-5 space-y-2 ${bgInset}`}>
                 <div className="flex items-center justify-between">
-                  <span className="font-sora font-bold text-[11px] text-[#d4af37]">{item.step}</span>
+                  <span className="font-sora font-bold text-[11px] text-[#13b98a]">{item.step}</span>
                   <span className="px-2 py-0.5 rounded bg-[#13b98a]/15 text-[#13b98a] text-[10px] font-semibold">{item.badge}</span>
                 </div>
                 <h2 className="font-sora font-bold text-base">{item.title}</h2>
@@ -637,7 +637,7 @@ export default function App() {
           <VestraBrandMark size="md" isDark={isDark} />
           <div className="flex items-center gap-3">
             <button type="button" onClick={toggleTheme} className={`p-2 rounded-[9px] border ${bgInset}`} aria-label="Toggle theme">
-              {isDark ? <Sun className="w-3.5 h-3.5 text-[#d4af37]" /> : <Moon className="w-3.5 h-3.5" />}
+              {isDark ? <Sun className="w-3.5 h-3.5 text-[#13b98a]" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
             <button type="button" onClick={() => setShowWelcomeGuide(true)} className={`text-[11px] font-semibold ${textMuted} hover:text-[#13b98a]`}>Platform Guide</button>
           </div>
@@ -776,17 +776,17 @@ export default function App() {
               </div>
 
               <button type="button" onClick={toggleTheme} className={`p-2 rounded-[10px] border ${bgInset}`} title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'} aria-label="Toggle Theme">
-                {isDark ? <Sun className="w-4 h-4 text-[#d4af37]" /> : <Moon className="w-4 h-4 text-[#0f172a]" />}
+                {isDark ? <Sun className="w-4 h-4 text-[#13b98a]" /> : <Moon className="w-4 h-4 text-[#0f172a]" />}
               </button>
 
               <button type="button" onClick={() => setHideBalances((v) => !v)} className={`p-2 rounded-[10px] border ${bgInset} ${textSub}`} aria-label="Toggle Balance Visibility">
-                {hideBalances ? <EyeOff className="w-4 h-4 text-[#d4af37]" /> : <Eye className="w-4 h-4" />}
+                {hideBalances ? <EyeOff className="w-4 h-4 text-[#13b98a]" /> : <Eye className="w-4 h-4" />}
               </button>
 
               <div className="relative">
                 <button type="button" onClick={() => { setNotifOpen((o) => !o); setNotifications((p) => p.map((n) => ({ ...n, read: true }))); }} className={`p-2 rounded-[10px] border ${bgInset} ${textSub} relative`} aria-label="Notifications">
                   <Bell className="w-4 h-4" />
-                  {unreadNotifCount > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#d4af37] text-[#07111d] text-[10px] font-bold flex items-center justify-center">{unreadNotifCount}</span>}
+                  {unreadNotifCount > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#13b98a] text-[#07111d] text-[10px] font-bold flex items-center justify-center">{unreadNotifCount}</span>}
                 </button>
                 {notifOpen && (
                   <div className={`fixed sm:absolute left-4 sm:left-auto right-4 sm:right-0 mt-2 w-auto sm:w-72 border rounded-[14px] shadow-2xl overflow-hidden z-50 ${bgSurface}`}>
@@ -821,11 +821,11 @@ export default function App() {
                   <div className="min-w-0"><div className="font-sora font-bold text-xs truncate">{currentUser.fullName}</div><div className={`text-[11px] ${textMuted} truncate`}>{currentUser.email}</div></div>
                   <span className="px-2 py-0.5 rounded bg-[#13b98a]/15 text-[#13b98a] font-sora font-bold text-[10px]">{activeCountry.flag} {activeCountry.currency}</span>
                 </div>
-                <div className={`flex justify-between pt-2 border-t ${isDark ? 'border-[#273749]/70' : 'border-[#e2e8f0]'} text-[10px]`}><span className={textMuted}>Custody Tier:</span><span className="font-bold text-[#d4af37]">{custodyTier.name}</span></div>
+                <div className={`flex justify-between pt-2 border-t ${isDark ? 'border-[#273749]/70' : 'border-[#e2e8f0]'} text-[10px]`}><span className={textMuted}>Custody Tier:</span><span className="font-bold text-[#13b98a]">{custodyTier.name}</span></div>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => { setDrawerOpen(false); setDepositModalOpen(true); }} className="py-2.5 rounded-[10px] bg-[#13b98a] text-[#07111d] font-sora font-bold text-xs flex items-center justify-center gap-1"><Plus className="w-3.5 h-3.5" /><span>Deposit</span></button>
-                <button type="button" onClick={() => navigateToTab('wallet')} className={`py-2.5 rounded-[10px] border font-sora font-bold text-xs flex items-center justify-center gap-1 ${bgInset}`}><ArrowDownLeft className="w-3.5 h-3.5 text-[#d4af37]" /><span>Withdraw</span></button>
+                <button type="button" onClick={() => navigateToTab('wallet')} className={`py-2.5 rounded-[10px] border font-sora font-bold text-xs flex items-center justify-center gap-1 ${bgInset}`}><ArrowDownLeft className="w-3.5 h-3.5 text-[#13b98a]" /><span>Withdraw</span></button>
               </div>
               <nav className="space-y-1">
                 {drawerNavLinks.map((item) => {
@@ -840,7 +840,7 @@ export default function App() {
             </div>
             <div className={`p-4 border-t ${isDark ? 'border-[#273749]' : 'border-[#e2e8f0]'} space-y-2.5`}>
               <button type="button" onClick={toggleTheme} className={`w-full py-2 rounded-[10px] border text-xs font-sora font-bold flex items-center justify-center gap-2 ${bgInset}`}>
-                {isDark ? <Sun className="w-3.5 h-3.5 text-[#d4af37]" /> : <Moon className="w-3.5 h-3.5" />}
+                {isDark ? <Sun className="w-3.5 h-3.5 text-[#13b98a]" /> : <Moon className="w-3.5 h-3.5" />}
                 <span>{isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}</span>
               </button>
               <button type="button" onClick={handleSignOut} className={`w-full py-2.5 rounded-[10px] border text-rose-400 font-sora font-bold text-xs flex items-center justify-center gap-2 ${bgInset}`}><LogOut className="w-3.5 h-3.5" /><span>Sign Out</span></button>
@@ -861,16 +861,16 @@ export default function App() {
                     <div className="text-[11px] font-sora font-bold uppercase tracking-wider text-[#13b98a]">Total Portfolio Net Worth</div>
                     <div className="font-sora text-2xl sm:text-3xl font-bold tabular-nums mt-1">{formatMoney(totalNetWorthUsd)}</div>
                     <div className={`text-[11px] ${textMuted} tabular-nums mt-0.5`}>
-                      Available: <strong className={isDark ? 'text-[#f2f5f7]' : 'text-[#0f172a]'}>{formatMoney(accountBalances.availableUsd)}</strong> • Active Principal: <strong className="text-[#13b98a]">{formatMoney(accountBalances.investedUsd)}</strong> • Realized Yield: <strong className="text-[#d4af37]">{formatMoney(accountBalances.realizedYieldUsd)}</strong>
+                      Available: <strong className={isDark ? 'text-[#f2f5f7]' : 'text-[#0f172a]'}>{formatMoney(accountBalances.availableUsd)}</strong> • Active Principal: <strong className="text-[#13b98a]">{formatMoney(accountBalances.investedUsd)}</strong> • Realized Yield: <strong className="text-[#13b98a]">{formatMoney(accountBalances.realizedYieldUsd)}</strong>
                     </div>
                   </div>
-                  <span className={`px-2.5 py-1 rounded-full border text-[11px] font-semibold text-[#d4af37] ${bgInset}`}>{activeCountry.flag} {activeCountry.currency}</span>
+                  <span className={`px-2.5 py-1 rounded-full border text-[11px] font-semibold text-[#13b98a] ${bgInset}`}>{activeCountry.flag} {activeCountry.currency}</span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2.5">
                   <button type="button" onClick={() => setDepositModalOpen(true)} className="py-2.5 px-3 rounded-[11px] bg-[#13b98a] hover:bg-[#16cf9b] text-[#07111d] font-sora font-bold text-xs flex items-center justify-center gap-1.5"><Plus className="w-3.5 h-3.5" /><span>Deposit</span></button>
                   <button type="button" onClick={() => setActiveTab('tranches')} className={`py-2.5 px-3 rounded-[11px] border font-sora font-bold text-xs flex items-center justify-center gap-1.5 ${bgInset}`}><Layers className="w-3.5 h-3.5 text-[#13b98a]" /><span>Allocate</span></button>
-                  <button type="button" onClick={() => setActiveTab('wallet')} className={`py-2.5 px-3 rounded-[11px] border font-sora font-bold text-xs flex items-center justify-center gap-1.5 ${bgInset}`}><ArrowDownLeft className="w-3.5 h-3.5 text-[#d4af37]" /><span>Withdraw</span></button>
+                  <button type="button" onClick={() => setActiveTab('wallet')} className={`py-2.5 px-3 rounded-[11px] border font-sora font-bold text-xs flex items-center justify-center gap-1.5 ${bgInset}`}><ArrowDownLeft className="w-3.5 h-3.5 text-[#13b98a]" /><span>Withdraw</span></button>
                 </div>
               </div>
 
@@ -878,14 +878,14 @@ export default function App() {
               <div className={`border rounded-[18px] p-5 sm:p-6 flex flex-col justify-between space-y-4 ${bgSurface}`}>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-sora font-bold text-xs text-[#d4af37] flex items-center gap-1.5"><Award className="w-4 h-4" /><span>Custody Fee Rebate</span></span>
+                    <span className="font-sora font-bold text-xs text-[#13b98a] flex items-center gap-1.5"><Award className="w-4 h-4" /><span>Custody Fee Rebate</span></span>
                     <span className="px-2 py-0.5 rounded bg-[#13b98a]/15 text-[#13b98a] font-sora font-bold text-[10px]">{custodyTier.rebatePct}% Off Fee</span>
                   </div>
                   <div className="font-sora text-xl font-bold">{custodyTier.name}</div>
                   <p className={`text-[11px] ${textSub}`}>{custodyTier.label}. Active tranche volume automatically reduces upfront service fees on new allocations.</p>
                 </div>
                 <div className={`pt-3 border-t ${isDark ? 'border-[#273749]' : 'border-[#e2e8f0]'} flex items-center justify-between text-[11px]`}>
-                  <span className={textMuted}>Pending Deposits: <strong className="text-[#d4af37]">{formatMoney(pendingDepositsUsd)}</strong></span>
+                  <span className={textMuted}>Pending Deposits: <strong className="text-[#13b98a]">{formatMoney(pendingDepositsUsd)}</strong></span>
                   <button type="button" onClick={() => setActiveTab('portfolio')} className="font-sora font-bold text-[#13b98a] hover:underline">Cycles ({participations.filter((p) => p.status === 'ACTIVE').length}) →</button>
                 </div>
               </div>
@@ -904,10 +904,10 @@ export default function App() {
                 {[tranches[0], tranches[2], tranches[4], tranches[10]].map((tr) => (
                   <div key={tr.id} className={`p-4 rounded-[13px] border flex flex-col justify-between space-y-3 ${bgInset}`}>
                     <div>
-                      <div className="flex justify-between text-[10px]"><span className="font-sora font-bold text-[#d4af37]">{tr.code}</span><span className="text-[#13b98a] font-bold">{tr.durationDays} Days</span></div>
+                      <div className="flex justify-between text-[10px]"><span className="font-sora font-bold text-[#13b98a]">{tr.code}</span><span className="text-[#13b98a] font-bold">{tr.durationDays} Days</span></div>
                       <div className="font-sora font-bold text-sm mt-1">{tr.name} Tranche</div>
                       <div className="font-sora font-bold text-base tabular-nums mt-2">{formatMoney(tr.minAmountUsd, true)}</div>
-                      <div className={`text-[10px] ${textMuted}`}>Benchmark: <span className="text-[#d4af37] font-bold">{tr.benchmarkYieldPct}%</span></div>
+                      <div className={`text-[10px] ${textMuted}`}>Benchmark: <span className="text-[#13b98a] font-bold">{tr.benchmarkYieldPct}%</span></div>
                     </div>
                     <button type="button" onClick={() => { setAllocateModalTranche(tr); setAllocateAmountUsd(String(tr.minAmountUsd)); }} className="w-full py-2 rounded-[9px] bg-[#13b98a]/15 hover:bg-[#13b98a] text-[#13b98a] hover:text-[#07111d] border border-[#13b98a]/40 font-sora font-bold text-xs transition">Allocate</button>
                   </div>
@@ -943,10 +943,10 @@ export default function App() {
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="flex items-center gap-2"><span className={`px-2 py-0.5 rounded border font-sora text-[10px] font-bold text-[#d4af37] ${bgInset}`}>{tr.code}</span><span className={`text-[11px] ${textMuted}`}>{tr.tierGroup}</span></div>
+                          <div className="flex items-center gap-2"><span className={`px-2 py-0.5 rounded border font-sora text-[10px] font-bold text-[#13b98a] ${bgInset}`}>{tr.code}</span><span className={`text-[11px] ${textMuted}`}>{tr.tierGroup}</span></div>
                           <h2 className="font-sora text-lg font-bold mt-1">{tr.name} Tranche</h2>
                         </div>
-                        <button type="button" onClick={() => togglePinTranche(tr.id)} className={`px-2.5 py-1 rounded-[8px] text-[11px] font-semibold border flex items-center gap-1 ${isPinned ? 'bg-[#d4af37]/15 border-[#d4af37] text-[#d4af37]' : `${bgInset} ${textMuted}`}`}>
+                        <button type="button" onClick={() => togglePinTranche(tr.id)} className={`px-2.5 py-1 rounded-[8px] text-[11px] font-semibold border flex items-center gap-1 ${isPinned ? 'bg-[#13b98a]/15 border-[#13b98a] text-[#13b98a]' : `${bgInset} ${textMuted}`}`}>
                           <GitCompare className="w-3 h-3" /><span>{isPinned ? 'Pinned' : 'Compare'}</span>
                         </button>
                       </div>
@@ -964,7 +964,7 @@ export default function App() {
                       <div className="space-y-1 text-xs">
                         <div className={`flex justify-between ${textSub}`}><span>Service Fee:</span><span className="font-semibold">{discountedServiceFee}%</span></div>
                         <div className={`flex justify-between ${textSub}`}><span>Performance Carry:</span><span className="font-semibold">{tr.performanceFeePct}%</span></div>
-                        <div className={`flex justify-between ${textSub}`}><span>Target Benchmark:</span><span className="font-sora font-bold text-[#d4af37]">{tr.benchmarkYieldPct}%</span></div>
+                        <div className={`flex justify-between ${textSub}`}><span>Target Benchmark:</span><span className="font-sora font-bold text-[#13b98a]">{tr.benchmarkYieldPct}%</span></div>
                       </div>
                     </div>
                     <button type="button" onClick={() => { setAllocateModalTranche(tr); setAllocateAmountUsd(String(tr.minAmountUsd)); }} className="w-full py-2.5 rounded-[11px] bg-[#13b98a] hover:bg-[#16cf9b] text-[#07111d] font-sora font-bold text-xs flex items-center justify-center gap-1.5">
@@ -1002,10 +1002,10 @@ export default function App() {
                     <div key={p.id} className={`border rounded-[16px] p-5 space-y-4 ${bgSurface}`}>
                       <div className="flex items-start justify-between">
                         <div>
-                          <span className="text-[10px] font-sora font-bold text-[#d4af37]">{p.trancheCode} • {p.id}</span>
+                          <span className="text-[10px] font-sora font-bold text-[#13b98a]">{p.trancheCode} • {p.id}</span>
                           <h3 className="font-sora font-bold text-base mt-0.5">{p.trancheName} Tranche</h3>
                         </div>
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-sora font-bold ${p.status === 'MATURED' ? 'bg-[#13b98a]/20 text-[#13b98a]' : 'bg-[#d4af37]/15 text-[#d4af37]'}`}>{p.status}</span>
+                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-sora font-bold ${p.status === 'MATURED' ? 'bg-[#13b98a]/20 text-[#13b98a]' : 'bg-[#13b98a]/15 text-[#13b98a]'}`}>{p.status}</span>
                       </div>
                       <div className="space-y-1.5">
                         <div className="flex justify-between text-[11px]"><span className={textMuted}>Cycle Progress</span><span className="font-sora font-bold text-[#13b98a]">{pct}%</span></div>
@@ -1014,10 +1014,10 @@ export default function App() {
                       </div>
                       <div className="grid grid-cols-2 gap-2.5 text-xs tabular-nums">
                         <div className={`p-3 rounded-[10px] border ${bgInset}`}><div className={`text-[10px] ${textMuted}`}>Locked Principal</div><div className="font-sora font-bold mt-0.5">{formatMoney(p.netPrincipal, true)}</div></div>
-                        <div className={`p-3 rounded-[10px] border ${bgInset}`}><div className={`text-[10px] ${textMuted}`}>Target Benchmark</div><div className="font-sora font-bold text-[#d4af37] mt-0.5">+{p.benchmarkYieldPct}%</div></div>
+                        <div className={`p-3 rounded-[10px] border ${bgInset}`}><div className={`text-[10px] ${textMuted}`}>Target Benchmark</div><div className="font-sora font-bold text-[#13b98a] mt-0.5">+{p.benchmarkYieldPct}%</div></div>
                       </div>
-                      <button type="button" onClick={() => setCertificateModalItem(p)} className={`w-full py-2 rounded-[10px] border hover:border-[#d4af37] text-xs font-sora font-bold flex items-center justify-center gap-1.5 ${bgInset}`}>
-                        <FileText className="w-3.5 h-3.5 text-[#d4af37]" /><span>View Allocation Certificate</span>
+                      <button type="button" onClick={() => setCertificateModalItem(p)} className={`w-full py-2 rounded-[10px] border hover:border-[#13b98a] text-xs font-sora font-bold flex items-center justify-center gap-1.5 ${bgInset}`}>
+                        <FileText className="w-3.5 h-3.5 text-[#13b98a]" /><span>View Allocation Certificate</span>
                       </button>
                     </div>
                   );
@@ -1033,7 +1033,7 @@ export default function App() {
               <div className={`border rounded-[16px] p-5 space-y-4 ${bgSurface}`}>
                 <div className="flex items-center justify-between">
                   <h3 className="font-sora font-bold text-base">Request Withdrawal Payout</h3>
-                  <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold ${kycStatus === 'VERIFIED' ? 'bg-[#13b98a]/15 text-[#13b98a]' : 'bg-amber-500/15 text-amber-400'}`}>KYC: {kycStatus}</span>
+                  <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold ${kycStatus === 'VERIFIED' ? 'bg-[#13b98a]/15 text-[#13b98a]' : 'bg-[#13b98a]/15 text-[#13b98a]'}`}>KYC: {kycStatus}</span>
                 </div>
                 <form onSubmit={handleRequestWithdrawal} className="space-y-3">
                   <div>
@@ -1050,7 +1050,7 @@ export default function App() {
                 </form>
 
                 <div className={`pt-4 border-t ${isDark ? 'border-[#273749]' : 'border-[#e2e8f0]'} space-y-3`}>
-                  <h4 className="font-sora font-bold text-xs text-[#d4af37]">Add Payout Bank Account / USDT Wallet</h4>
+                  <h4 className="font-sora font-bold text-xs text-[#13b98a]">Add Payout Bank Account / USDT Wallet</h4>
                   <form onSubmit={handleAddBeneficiary} className="space-y-2.5">
                     <div className="grid grid-cols-2 gap-2">
                       <select value={benForm.railType} onChange={(e) => setBenForm({ ...benForm, railType: e.target.value })} className={`px-3 py-2 rounded-[9px] border text-xs ${bgInset}`}>
@@ -1077,7 +1077,7 @@ export default function App() {
                     <p className={`text-xs ${textMuted}`}>Accepted documents for {activeCountry.name}: {activeCountry.idDocLabel}.</p>
                     <input type="text" value={kycForm.legalName} onChange={(e) => setKycForm({ ...kycForm, legalName: e.target.value })} placeholder="Full Legal Name on ID" className={`w-full px-3.5 py-2.5 rounded-[10px] border text-xs outline-none ${bgInset}`} />
                     <input type="text" value={kycForm.idNumber} onChange={(e) => setKycForm({ ...kycForm, idNumber: e.target.value })} placeholder="Government ID / Passport Number" className={`w-full px-3.5 py-2.5 rounded-[10px] border text-xs outline-none ${bgInset}`} />
-                    <button type="submit" className="w-full py-2.5 rounded-[10px] bg-[#d4af37] text-[#07111d] font-sora font-bold text-xs">Verify Identity Now</button>
+                    <button type="submit" className="w-full py-2.5 rounded-[10px] bg-[#13b98a] text-[#07111d] font-sora font-bold text-xs">Verify Identity Now</button>
                   </form>
                 )}
 
@@ -1087,7 +1087,7 @@ export default function App() {
                     {ledgerEntries.length === 0 ? <div className={`py-4 text-center ${textMuted}`}>No journal postings yet.</div> : ledgerEntries.map((entry) => (
                       <div key={entry.id} className="py-2 flex justify-between gap-2">
                         <div><div className="font-semibold">{entry.memo}</div><div className={`text-[10px] ${textMuted}`}>{entry.accountCode}</div></div>
-                        <span className={`font-sora font-bold tabular-nums ${entry.direction === 'CREDIT' ? 'text-[#13b98a]' : 'text-amber-400'}`}>{entry.direction === 'CREDIT' ? '+' : '-'}${Number(entry.amount).toFixed(2)}</span>
+                        <span className={`font-sora font-bold tabular-nums ${entry.direction === 'CREDIT' ? 'text-[#13b98a]' : 'text-[#13b98a]'}`}>{entry.direction === 'CREDIT' ? '+' : '-'}${Number(entry.amount).toFixed(2)}</span>
                       </div>
                     ))}
                   </div>
@@ -1103,10 +1103,10 @@ export default function App() {
               <div>
                 <span className="px-2.5 py-0.5 rounded bg-[#13b98a]/15 text-[#13b98a] font-sora font-bold text-[10px]">{currentUser.role} ACCOUNT</span>
                 <h2 className="font-sora text-lg font-bold mt-1">{currentUser.fullName}</h2>
-                <p className={`text-xs ${textMuted}`}>{currentUser.email} • Partner ID: <strong className="text-[#d4af37]">{currentUser.referralCode}</strong></p>
+                <p className={`text-xs ${textMuted}`}>{currentUser.email} • Partner ID: <strong className="text-[#13b98a]">{currentUser.referralCode}</strong></p>
               </div>
               <div className="flex gap-2.5">
-                <button type="button" onClick={() => setActiveTab('partners')} className={`px-3.5 py-2 rounded-[10px] border text-xs font-sora font-bold text-[#d4af37] ${bgInset}`}>Partner Hub</button>
+                <button type="button" onClick={() => setActiveTab('partners')} className={`px-3.5 py-2 rounded-[10px] border text-xs font-sora font-bold text-[#13b98a] ${bgInset}`}>Partner Hub</button>
                 <button type="button" onClick={handleSignOut} className={`px-3.5 py-2 rounded-[10px] border border-rose-500/40 text-xs font-sora font-bold text-rose-400 ${bgInset}`}>Sign Out</button>
               </div>
             </div>
@@ -1117,7 +1117,7 @@ export default function App() {
                   {SUPPORTED_COUNTRIES.map((c) => (<option key={c.code} value={c.code}>{c.flag} {c.name} — {c.currency} ({c.symbol.trim()})</option>))}
                 </select>
                 <button type="button" onClick={toggleTheme} className={`px-4 py-2.5 rounded-[10px] border text-xs font-sora font-bold flex items-center gap-2 ${bgInset}`}>
-                  {isDark ? <Sun className="w-3.5 h-3.5 text-[#d4af37]" /> : <Moon className="w-3.5 h-3.5" />}
+                  {isDark ? <Sun className="w-3.5 h-3.5 text-[#13b98a]" /> : <Moon className="w-3.5 h-3.5" />}
                   <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>
                 </button>
               </div>
@@ -1129,7 +1129,7 @@ export default function App() {
               </div>
               <div>
                 <label className="block font-sora font-bold text-xs mb-1">Anti-Phishing Security Phrase</label>
-                <input type="text" value={antiPhishingPhrase} onChange={(e) => setAntiPhishingPhrase(e.target.value)} className={`w-full max-w-xs px-3.5 py-2 rounded-[9px] border text-xs text-[#d4af37] font-semibold outline-none ${bgInset}`} />
+                <input type="text" value={antiPhishingPhrase} onChange={(e) => setAntiPhishingPhrase(e.target.value)} className={`w-full max-w-xs px-3.5 py-2 rounded-[9px] border text-xs text-[#13b98a] font-semibold outline-none ${bgInset}`} />
               </div>
             </div>
           </div>
@@ -1137,7 +1137,7 @@ export default function App() {
 
         {activeTab === 'partners' && (
           <div className={`border rounded-[16px] p-6 space-y-4 ${bgSurface}`}>
-            <span className="px-2.5 py-0.5 rounded bg-[#d4af37]/15 text-[#d4af37] text-[10px] font-sora font-bold">VESTRA PARTNER PROGRAM</span>
+            <span className="px-2.5 py-0.5 rounded bg-[#13b98a]/15 text-[#13b98a] text-[10px] font-sora font-bold">VESTRA PARTNER PROGRAM</span>
             <h2 className="font-sora text-lg sm:text-xl font-bold">Invite Investors & Earn Verified Partner Commissions</h2>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 max-w-xl">
               <div className={`flex-1 px-3.5 py-2.5 rounded-[10px] border text-xs font-mono text-[#13b98a] truncate ${bgInset}`}>https://vestraglobal.com/r/{currentUser.referralCode}</div>
@@ -1156,7 +1156,7 @@ export default function App() {
                     <div key={d.id} className={`p-3.5 rounded-[12px] border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${bgInset}`}>
                       <div>
                         <div className="font-sora font-bold text-xs">{d.id} • ${d.amountUsd.toFixed(2)} USD ({d.rail})</div>
-                        <div className={`text-[11px] ${textSub}`}>Ref: <span className="font-mono text-[#d4af37]">{d.reference}</span> • {d.userEmail}</div>
+                        <div className={`text-[11px] ${textSub}`}>Ref: <span className="font-mono text-[#13b98a]">{d.reference}</span> • {d.userEmail}</div>
                       </div>
                       {d.status === 'PENDING' ? (
                         <button type="button" onClick={() => handleApproveDepositAdmin(d.id)} className="px-4 py-2 rounded-[9px] bg-[#13b98a] text-[#07111d] font-sora font-bold text-xs">Verify & Credit</button>
@@ -1236,7 +1236,7 @@ export default function App() {
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className={`max-w-md w-full border rounded-[18px] p-6 shadow-2xl space-y-5 ${bgSurface}`}>
             <div className="flex items-center justify-between">
-              <div><span className="text-[10px] font-sora font-bold text-[#d4af37]">{allocateModalTranche.code} • {allocateModalTranche.durationDays} DAYS</span><h3 className="font-sora font-bold text-lg">Allocate to {allocateModalTranche.name}</h3></div>
+              <div><span className="text-[10px] font-sora font-bold text-[#13b98a]">{allocateModalTranche.code} • {allocateModalTranche.durationDays} DAYS</span><h3 className="font-sora font-bold text-lg">Allocate to {allocateModalTranche.name}</h3></div>
               <button type="button" onClick={() => setAllocateModalTranche(null)} className={`p-1.5 rounded-[8px] border ${bgInset} ${textMuted}`}><X className="w-4 h-4" /></button>
             </div>
             <form onSubmit={handleConfirmAllocation} className="space-y-4">
@@ -1268,9 +1268,9 @@ export default function App() {
       {/* CERTIFICATE MODAL */}
       {certificateModalItem && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className={`max-w-md w-full border border-[#d4af37]/50 rounded-[18px] p-6 shadow-2xl space-y-5 ${bgSurface}`}>
+          <div className={`max-w-md w-full border border-[#13b98a]/50 rounded-[18px] p-6 shadow-2xl space-y-5 ${bgSurface}`}>
             <div className={`flex items-center justify-between border-b ${isDark ? 'border-[#273749]' : 'border-[#e2e8f0]'} pb-4`}><VestraBrandMark size="md" isDark={isDark} /><button type="button" onClick={() => setCertificateModalItem(null)}><X className={`w-4 h-4 ${textMuted}`} /></button></div>
-            <div><div className="text-[10px] font-sora font-bold uppercase text-[#d4af37]">Allocation Certificate</div><h3 className="font-sora font-bold text-lg">{certificateModalItem.trancheName} ({certificateModalItem.trancheCode})</h3></div>
+            <div><div className="text-[10px] font-sora font-bold uppercase text-[#13b98a]">Allocation Certificate</div><h3 className="font-sora font-bold text-lg">{certificateModalItem.trancheName} ({certificateModalItem.trancheCode})</h3></div>
             <div className={`p-4 rounded-[12px] border space-y-2 text-xs tabular-nums ${bgInset}`}>
               <div className="flex justify-between"><span className={textMuted}>Reference:</span><span className="font-mono">{certificateModalItem.id}</span></div>
               <div className="flex justify-between"><span className={textMuted}>Investor:</span><span>{currentUser.fullName}</span></div>
@@ -1284,9 +1284,9 @@ export default function App() {
 
       {/* PINNED TRANCHES COMPARE DOCK */}
       {pinnedTranches.length > 0 && (
-        <div className={`fixed bottom-20 left-4 z-40 border border-[#d4af37]/55 rounded-full px-2.5 py-1.5 shadow-xl flex items-center gap-1.5 ${bgSurface}`}>
-          <GitCompare className="w-3.5 h-3.5 text-[#d4af37] ml-1" />
-          <button type="button" onClick={() => setCompareOpen(true)} className="px-2.5 py-1 rounded-full bg-[#d4af37] text-[#07111d] font-sora font-bold text-[10px]">Compare ({pinnedTranches.length})</button>
+        <div className={`fixed bottom-20 left-4 z-40 border border-[#13b98a]/55 rounded-full px-2.5 py-1.5 shadow-xl flex items-center gap-1.5 ${bgSurface}`}>
+          <GitCompare className="w-3.5 h-3.5 text-[#13b98a] ml-1" />
+          <button type="button" onClick={() => setCompareOpen(true)} className="px-2.5 py-1 rounded-full bg-[#13b98a] text-[#07111d] font-sora font-bold text-[10px]">Compare ({pinnedTranches.length})</button>
           <button type="button" onClick={() => setPinnedIds([])} className={`p-1 ${textMuted}`}><X className="w-3 h-3" /></button>
         </div>
       )}
@@ -1301,7 +1301,7 @@ export default function App() {
                 <tbody className="divide-y divide-[#273749]/30 tabular-nums">
                   <tr><td className={`py-2 ${textMuted}`}>Min Entry</td>{pinnedTranches.map((t) => (<td key={t.id} className="py-2 px-3 font-bold">{formatMoney(t.minAmountUsd, true)}</td>))}</tr>
                   <tr><td className={`py-2 ${textMuted}`}>Duration</td>{pinnedTranches.map((t) => (<td key={t.id} className="py-2 px-3 text-[#13b98a]">{t.durationDays}d</td>))}</tr>
-                  <tr><td className={`py-2 ${textMuted}`}>Benchmark</td>{pinnedTranches.map((t) => (<td key={t.id} className="py-2 px-3 text-[#d4af37] font-bold">{t.benchmarkYieldPct}%</td>))}</tr>
+                  <tr><td className={`py-2 ${textMuted}`}>Benchmark</td>{pinnedTranches.map((t) => (<td key={t.id} className="py-2 px-3 text-[#13b98a] font-bold">{t.benchmarkYieldPct}%</td>))}</tr>
                 </tbody>
               </table>
             </div>
@@ -1325,7 +1325,7 @@ export default function App() {
                 <div className="p-3 space-y-2 text-xs">
                   <a href={supportChannels.telegramChannelUrl} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-between p-2.5 rounded-[12px] border ${bgInset}`}><span className="font-sora font-bold">Telegram Channel</span><ExternalLink className="w-3.5 h-3.5 text-sky-400" /></a>
                   <a href={`https://wa.me/${supportChannels.whatsappNumber}?text=${encodeURIComponent(supportChannels.whatsappPrefilledText)}`} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-between p-2.5 rounded-[12px] border ${bgInset}`}><span className="font-sora font-bold">WhatsApp Care</span><ExternalLink className="w-3.5 h-3.5 text-[#13b98a]" /></a>
-                  <a href={`https://t.me/${supportChannels.telegramSupportHandle}?text=${encodeURIComponent(supportChannels.telegramSupportPrefilledText)}`} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-between p-2.5 rounded-[12px] border ${bgInset}`}><span className="font-sora font-bold">Telegram Care</span><ExternalLink className="w-3.5 h-3.5 text-[#d4af37]" /></a>
+                  <a href={`https://t.me/${supportChannels.telegramSupportHandle}?text=${encodeURIComponent(supportChannels.telegramSupportPrefilledText)}`} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-between p-2.5 rounded-[12px] border ${bgInset}`}><span className="font-sora font-bold">Telegram Care</span><ExternalLink className="w-3.5 h-3.5 text-[#13b98a]" /></a>
                 </div>
               </div>
             )}
